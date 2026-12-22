@@ -1,0 +1,23 @@
+class Solution:
+    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:
+        # build directed graph
+        graph = {i: [] for i in range(n)}
+        for s, d, p in flights:
+            graph[s].append((d, p))
+        
+        min_price = {node: float('inf') for node in range(n)}
+        min_price[src] = 0
+
+        q = deque([(0, src)])
+        stops = 0
+        while q and stops <= k:
+            for i in range(len(q)):
+                price, node = q.popleft()
+                for neighbor, cost in graph[node]:
+                    total = price + cost
+                    if total < min_price[neighbor]:
+                        min_price[neighbor] = total
+                        q.append((total, neighbor))
+            stops += 1
+        
+        return min_price[dst] if min_price[dst] != float('inf') else -1
